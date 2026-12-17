@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سنتر تعليمي</title>
+<meta name="theme-color" content="#0c3d2e">
+<meta name="description" content="نظام إدارة السنتر التعليمي — طلبة ومجموعات وحصص واشتراكات">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سنتر تعليمي">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --green-dark:#0c3d2e; --green:#115e42; --green-soft:#e8f0ea;
+    --gold:#d4af5f; --gold-light:#f0d69c; --cream:#faf7ee;
+    --ink:#16233a; --muted:#63705f; --line:#dfe7dd;
+    --shadow:0 10px 30px rgba(12,61,46,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:"Tajawal","Cairo","Segoe UI","Noto Naskh Arabic",Tahoma,sans-serif;
+    background:radial-gradient(120% 80% at 50% 0%, #12523c 0%, #0c3d2e 55%, #08291f 100%);
+    color:var(--ink); -webkit-text-size-adjust:100%;
+    min-height:100dvh; display:flex; flex-direction:column;
+  }
+  /* شاشة الترحيب */
+  #welcome{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:26px 18px calc(26px + env(safe-area-inset-bottom));
+    text-align:center;
+  }
+  .badge{
+    width:104px;height:104px;border-radius:26px;overflow:hidden;
+    box-shadow:0 12px 26px rgba(0,0,0,.35), 0 0 0 3px rgba(212,175,95,.55);
+    margin-bottom:18px; background:#0c3d2e;
+  }
+  .badge img{width:100%;height:100%;display:block}
+  h1{margin:0;font-size:30px;letter-spacing:.4px;color:var(--gold-light);font-weight:800}
+  .sub{margin:8px 0 0;color:#cfe0d3;font-size:15px;opacity:.95}
+  .card{
+    width:100%;max-width:430px;margin-top:26px;background:var(--cream);
+    border-radius:22px;padding:20px 18px;box-shadow:var(--shadow);
+    border:1px solid rgba(212,175,95,.35);
+  }
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;border:0;border-radius:16px;padding:17px 18px;font-size:18px;
+    font-family:inherit;font-weight:800;cursor:pointer;text-decoration:none;
+    transition:transform .08s ease, box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn-primary{
+    background:linear-gradient(180deg,#14684a,#0c3d2e);color:var(--gold-light);
+    box-shadow:0 8px 18px rgba(12,61,46,.28), inset 0 0 0 2px rgba(212,175,95,.65);
+  }
+  .btn-gold{
+    margin-top:12px;background:linear-gradient(180deg,#f0d69c,#d4af5f);color:#3d2c07;
+    box-shadow:0 8px 18px rgba(160,124,48,.25), inset 0 0 0 1px rgba(255,255,255,.5);
+  }
+  .btn-ghost{
+    margin-top:10px;background:transparent;color:var(--green);font-size:14px;font-weight:700;
+    border:1px solid var(--line);padding:12px;
+  }
+  .hint{margin:14px 0 0;font-size:13px;color:var(--muted);line-height:1.7}
+  .hint b{color:var(--green)}
+  #installNote{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.7;display:none}
+  #installNote.show{display:block}
+  .foot{margin-top:18px;color:#a9c0af;font-size:12px;text-align:center}
+  /* شاشة التطبيق */
+  #appview{position:fixed;inset:0;background:var(--green-dark);display:none;flex-direction:column;z-index:50}
+  #appview.open{display:flex}
+  .appbar{
+    display:flex;align-items:center;gap:8px;padding:10px 12px;
+    padding-top:calc(10px + env(safe-area-inset-top));
+    background:#0c3d2e;color:var(--gold-light);flex:0 0 auto;
+  }
+  .appbar .title{font-weight:800;font-size:15px;flex:1;text-align:center}
+  .appbar button,.appbar a{
+    background:rgba(255,255,255,.10);color:var(--gold-light);border:0;border-radius:10px;
+    width:40px;height:40px;font-size:17px;display:flex;align-items:center;justify-content:center;
+    text-decoration:none;cursor:pointer;font-family:inherit;
+  }
+  #frameWrap{flex:1;position:relative;background:#f4f6fb}
+  #frameWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  #loading{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#4a5b52;font-size:15px;background:#f4f6fb;gap:10px;
+  }
+  .spin{width:20px;height:20px;border:3px solid #cfd8d2;border-top-color:#115e42;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<section id="welcome">
+  <div class="badge"><img src="icon-512.png" alt="سنتر تعليمي"></div>
+  <h1>سنتر تعليمي</h1>
+  <p class="sub">نظام إدارة السنتر — طلبة، مجموعات، حصص، اشتراكات</p>
+
+  <div class="card">
+    <button class="btn btn-primary" id="openApp">
+      <span>افتح التطبيق</span>
+      <span aria-hidden="true">›</span>
+    </button>
+    <button class="btn btn-gold" id="installBtn" hidden>ثبّت التطبيق على الشاشة</button>
+    <button class="btn btn-ghost" id="installHelp">إزاي أثبّت التطبيق على الشاشة؟</button>
+    <p class="hint">افتحه من نفس الجهاز كل يوم. بياناتك محفوظة في Google Sheets، والدخول برمز السنتر.</p>
+    <div id="installNote"></div>
+  </div>
+
+  <p class="foot">تنفيذ وتصميم أبو القاسم</p>
+</section>
+
+<section id="appview">
+  <div class="appbar">
+    <button id="backBtn" title="رجوع">✕</button>
+    <div class="title">سنتر تعليمي</div>
+    <a id="newTab" href="#" target="_blank" rel="noopener" title="فتح في نافذة جديدة">↗</a>
+    <button id="reloadBtn" title="إعادة تحميل">⟳</button>
+  </div>
+  <div id="frameWrap">
+    <div id="loading"><span class="spin"></span> جارٍ فتح النظام…</div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbx2LSfq_G6pegp_ZwHsfFOoDVwdfCNTM9o7w1wFYKp9bp_CdRrGaag5ibmFvAGjj0S_jA/exec';
+  var welcome = document.getElementById('welcome');
+  var appview = document.getElementById('appview');
+  var wrap = document.getElementById('frameWrap');
+  var loading = document.getElementById('loading');
+  var newTab = document.getElementById('newTab');
+  newTab.href = APP_URL;
+
+  function openApp() {
+    welcome.style.display = 'none';
+    appview.classList.add('open');
+    if (!wrap.querySelector('iframe')) {
+      var f = document.createElement('iframe');
+      f.src = APP_URL;
+      f.title = 'نظام إدارة السنتر التعليمي';
+      f.allow = 'clipboard-write';
+      f.addEventListener('load', function () {
+        if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+      });
+      wrap.appendChild(f);
+      // احتياط: لو الإطار لم يُحمّل خلال 12 ثانية نعرض زر الفتح الخارجي
+      setTimeout(function () {
+        if (loading && loading.parentNode) {
+          loading.innerHTML = '<div style="text-align:center;padding:20px">' +
+            '<p style="margin:0 0 12px">تعذّر عرض النظام داخل الصفحة.</p>' +
+            '<a class="btn btn-primary" style="max-width:280px;margin:0 auto" href="' + APP_URL + '" target="_blank" rel="noopener">افتح التطبيق في نافذة جديدة</a>' +
+            '</div>';
+        }
+      }, 12000);
+    }
+  }
+
+  function closeApp() {
+    appview.classList.remove('open');
+    welcome.style.display = '';
+  }
+
+  document.getElementById('openApp').addEventListener('click', openApp);
+  document.getElementById('backBtn').addEventListener('click', closeApp);
+  document.getElementById('reloadBtn').addEventListener('click', function () {
+    var f = wrap.querySelector('iframe');
+    if (f) f.src = APP_URL + '?t=' + Date.now();
+  });
+
+  /* التثبيت */
+  var deferred = null;
+  var installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener('click', function () {
+    if (!deferred) { showHelp(); return; }
+    deferred.prompt();
+    deferred.userChoice.then(function (c) {
+      if (c && c.outcome === 'accepted') installBtn.hidden = true;
+      deferred = null;
+    });
+  });
+  window.addEventListener('appinstalled', function () {
+    installBtn.hidden = true;
+    document.getElementById('installNote').textContent = 'تم تثبيت التطبيق على الشاشة ✓';
+  });
+
+  var note = document.getElementById('installNote');
+  function showHelp() {
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    note.innerHTML = ios
+      ? 'من سفاري: اضغط زر <b>المشاركة</b> أسفل الشاشة ← <b>إضافة إلى الشاشة الرئيسية</b>.'
+      : 'من كروم: اضغط <b>⋮</b> أعلى اليمين ← <b>تثبيت التطبيق</b> (أو «إضافة إلى الشاشة الرئيسية»).';
+    note.classList.add('show');
+  }
+  document.getElementById('installHelp').addEventListener('click', showHelp);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
